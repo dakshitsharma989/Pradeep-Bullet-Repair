@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Pradeep Bullet Repair</title>
+<style>
+:root{--bg:#f1f4f9;--card:#fff;--ink:#172033;--muted:#718096;--line:#e2e8f0;--accent:#d97706;--green:#15945b}
+.dark{--bg:#101827;--card:#1c293b;--ink:#f1f5f9;--muted:#a4b1c2;--line:#344258;--accent:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:#101827;color:white;padding:22px 17px}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#cbd5e1;font-size:13px}
+nav{display:flex;background:var(--card);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:16px 4px;border:0;background:none;color:var(--muted);font-weight:bold}
+nav button.active{color:var(--accent);border-bottom:3px solid var(--accent)}
+main{max-width:850px;margin:auto;padding:16px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat strong{display:block;font-size:25px;margin-top:9px}
+small,.muted{color:var(--muted)}
+h2{font-size:19px;margin:5px 0 15px}
+h3{margin:5px 0 10px}
+button,.btn{cursor:pointer}
+.primary{background:var(--accent);color:white;border:0;padding:13px 17px;border-radius:10px;font-weight:bold}
+.secondary{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:11px;border-radius:9px}
+.danger{background:#dc3545;color:white;border:0;padding:10px;border-radius:9px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 13px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:15px}
+label{font-size:13px;font-weight:bold}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.order{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0;background:var(--card)}
+.orderhead{display:flex;justify-content:space-between;gap:8px}
+.order p{font-size:14px;margin:7px 0}
+.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:var(--bg);display:inline-block}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.actions button{font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:15px}
+.modal.show{display:block}
+.modalbox{background:var(--card);max-width:550px;margin:20px auto;padding:20px;border-radius:16px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>🏍️ PRADEEP BULLET REPAIR</h1>
+ <p>Royal Enfield Bullet Repair Management</p>
+</header>
+
+<nav>
+ <button class="active" onclick="tab('home',this)">🏠 Home</button>
+ <button onclick="tab('orders',this)">📋 All Orders</button>
+ <button onclick="tab('backup',this)">💾 Backup</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+ <div class="card">
+  <h2>Welcome, Pradeep!</h2>
+  <p class="muted">Your workshop management dashboard.</p>
+  <button class="primary" onclick="openForm()">＋ New Repair Order</button>
+  <button class="secondary" onclick="toggleDark()">🌙 Theme</button>
+ </div>
+ <div class="stats">
+  <div class="card stat">Total Orders<strong id="total">0</strong></div>
+  <div class="card stat">Pending<strong id="pending">0</strong></div>
+  <div class="card stat">In Repair<strong id="repair">0</strong></div>
+  <div class="card stat">Ready<strong id="ready">0</strong></div>
+  <div class="card stat">Delivered<strong id="delivered">0</strong></div>
+  <div class="card stat">Remaining Money<strong id="balance">₹0</strong></div>
+ </div>
+ <h2>Recent Orders</h2>
+ <div id="recent"></div>
+</section>
+
+<section id="orders" class="page">
+ <h2>All Repair Orders</h2>
+ <input id="search" placeholder="Search name, phone, order or bike number..." oninput="render()">
+ <select id="filter" onchange="render()">
+  <option value="">All Statuses</option>
+  <option>Pending</option><option>In Progress</option>
+  <option>Ready</option><option>Delivered</option>
+ </select>
+ <button class="primary" onclick="openForm()">＋ Add New Order</button>
+ <div id="list"></div>
+</section>
+
+<section id="backup" class="page">
+ <h2>Backup & Restore</h2>
+ <div class="card">
+  <h3>📥 Download Backup</h3>
+  <p class="muted">Save all repair orders in a JSON file.</p>
+  <button class="primary" onclick="backup()">Download Backup</button>
+ </div>
+ <div class="card">
+  <h3>📤 Restore Backup</h3>
+  <p class="muted">Restore previously saved repair records.</p>
+  <input type="file" id="restoreFile" accept=".json,application/json">
+  <button class="primary" onclick="restore()">Restore Data</button>
+ </div>
+ <div class="card">
+  <h3>⚠️ Data Safety</h3>
+  <p>Your records are stored locally in this browser. Download backups regularly and keep them safe.</p>
+  <button class="danger" onclick="clearAll()">Delete All Orders</button>
+ </div>
+</section>
+</main>
+
+<div class="modal" id="modal">
+<div class="modalbox">
+ <h2 id="formTitle">New Repair Order</h2>
+ <form id="orderForm">
+  <label>Order Number *</label>
+  <input id="number" required maxlength="12">
+
+  <label>Customer Name *</label>
+  <input id="name" required>
+
+  <div class="grid2">
+   <div><label>Phone Number *</label><input id="phone" type="tel" required></div>
+   <div><label>Bike Registration Number *</label><input id="bike" required placeholder="PB01AB1234"></div>
+  </div>
+
+  <label>Bullet Model</label>
+  <select id="model">
+   <option>Royal Enfield Classic 350</option>
+   <option>Royal Enfield Bullet 350</option>
+   <option>Royal Enfield Standard 350</option>
+   <option>Royal Enfield Electra</option>
+   <option>Royal Enfield Hunter 350</option>
+   <option>Royal Enfield Meteor 350</option>
+   <option>Other Royal Enfield</option>
+  </select>
+
+  <label>Repair / Problem Details *</label>
+  <textarea id="problem" rows="3" required placeholder="Describe the repair work..."></textarea>
+
+  <label>Parts / Material Used</label>
+  <textarea id="parts" rows="2" placeholder="Parts and material details"></textarea>
+
+  <label>Additional Notes</label>
+  <textarea id="notes" rows="2"></textarea>
+
+  <div class="grid2">
+   <div><label>Total Price (₹) *</label><input id="price" type="number" min="0" required></div>
+   <div><label>Advance (₹)</label><input id="advance" type="number" min="0" value="0"></div>
+  </div>
+
+  <div class="grid2">
+   <div><label>Repair Status</label>
+    <select id="status">
+     <option>Pending</option><option>In Progress</option><option>Ready</option><option>Delivered</option>
+    </select>
+   </div>
+   <div><label>Payment Status</label>
+    <select id="payment">
+     <option>Not Paid</option><option>Partially Paid</option><option>Paid</option>
+    </select>
+   </div>
+  </div>
+
+  <label>Expected Delivery Date</label>
+  <input id="date" type="date">
+
+  <div class="actions">
+   <button class="primary" type="submit">Save Order</button>
+   <button class="secondary" type="button" onclick="closeForm()">Cancel</button>
+  </div>
+ </form>
+</div>
+</div>
+
+<footer>Pradeep Bullet Repair · Workshop Management</footer>
+
+<script>
+const KEY="pradeepBulletRepair_v1";
+let data=JSON.parse(localStorage.getItem(KEY)||"[]");
+let editing=null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+function tab(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+function toggleDark(){
+ document.body.classList.toggle("dark");
+ localStorage.setItem("pbr_dark",document.body.classList.contains("dark"));
+}
+if(localStorage.getItem("pbr_dark")==="true")document.body.classList.add("dark");
+
+function openForm(id=null){
+ editing=id;
+ document.getElementById("orderForm").reset();
+ document.getElementById("formTitle").textContent=id?"Edit Repair Order":"New Repair Order";
+ const o=data.find(x=>x.id===id);
+ const fields=["number","name","phone","bike","model","problem","parts","notes","price","advance","status","payment","date"];
+ if(o)fields.forEach(k=>document.getElementById(k).value=o[k]??"");
+ else{
+  document.getElementById("number").value=makeNumber();
+  document.getElementById("date").value="";
+  document.getElementById("advance").value=0;
+ }
+ document.getElementById("modal").classList.add("show");
+}
+function closeForm(){document.getElementById("modal").classList.remove("show")}
+function makeNumber(){
+ let chars="ABCDEFGHJKLMNPQRSTUVWXYZ";
+ let n="";
+ for(let i=0;i<4;i++)n+=chars[Math.floor(Math.random()*chars.length)];
+ return n+Math.floor(10+Math.random()*90);
+}
+document.getElementById("orderForm").onsubmit=e=>{
+ e.preventDefault();
+ let o={id:editing||Date.now().toString()};
+ ["number","name","phone","bike","model","problem","parts","notes","status","payment","date"].forEach(k=>o[k]=document.getElementById(k).value.trim());
+ o.price=Number(document.getElementById("price").value);
+ o.advance=Number(document.getElementById("advance").value);
+ if(o.advance>o.price){alert("Advance cannot be greater than total price.");return}
+ o.balance=o.price-o.advance;
+ o.created=editing?(data.find(x=>x.id===editing)?.created||new Date().toISOString()):new Date().toISOString();
+ if(data.some(x=>x.number===o.number&&x.id!==editing)){alert("Order number already exists.");return}
+ if(editing)data=data.map(x=>x.id===editing?o:x);
+ else data.unshift(o);
+ save();closeForm();alert("Order saved successfully!");
+};
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+function render(){
+ let q=(document.getElementById("search")?.value||"").toLowerCase();
+ let f=document.getElementById("filter")?.value||"";
+ let filtered=data.filter(o=>
+ (!f||o.status===f)&&
+ [o.name,o.phone,o.bike,o.number,o.problem].join(" ").toLowerCase().includes(q)
+ );
+ document.getElementById("total").textContent=data.length;
+ document.getElementById("pending").textContent=data.filter(o=>o.status==="Pending").length;
+ document.getElementById("repair").textContent=data.filter(o=>o.status==="In Progress").length;
+ document.getElementById("ready").textContent=data.filter(o=>o.status==="Ready").length;
+ document.getElementById("delivered").textContent=data.filter(o=>o.status==="Delivered").length;
+ document.getElementById("balance").textContent=money(data.reduce((s,o)=>s+(o.balance||0),0));
+ document.getElementById("list").innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty">No repair orders found.</div>';
+ document.getElementById("recent").innerHTML=data.length?data.slice(0,4).map(card).join(""):'<div class="empty">No orders yet. Add your first repair order!</div>';
+}
+function card(o){
+ return `<div class="order">
+ <div class="orderhead"><strong>${esc(o.name)}</strong><span class="tag">${esc(o.status)}</span></div>
+ <p><b>Order:</b> ${esc(o.number)}</p>
+ <p><b>Bike:</b> ${esc(o.model)}</p>
+ <p><b>Registration:</b> ${esc(o.bike)}</p>
+ <p><b>Phone:</b> ${esc(o.phone)}</p>
+ <p><b>Total:</b> ${money(o.price)} · <b>Advance:</b> ${money(o.advance)} · <b>Due:</b> ${money(o.balance)}</p>
+ <p><b>Payment:</b> ${esc(o.payment)}</p>
+ <div class="actions">
+ <button class="secondary" onclick="openForm('${o.id}')">✏️ Edit</button>
+ <button class="secondary" onclick="callCustomer('${o.phone}')">📞 Call</button>
+ <button class="secondary" onclick="whatsapp('${o.phone}','${o.number}')">WhatsApp</button>
+ <button class="secondary" onclick="printOrder('${o.id}')">🖨️ Print</button>
+ <button class="danger" onclick="removeOrder('${o.id}')">Delete</button>
+ </div></div>`;
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function callCustomer(p){location.href="tel:"+p}
+function whatsapp(p,n){
+ let o=data.find(x=>x.number===n);
+ let msg=`Hello ${o.name}, your Royal Enfield repair order ${o.number} status is ${o.status}. Amount due: ${money(o.balance)}. - Pradeep Bullet Repair`;
+ window.open("https://wa.me/91"+p.replace(/\D/g,"").slice(-10)+"?text="+encodeURIComponent(msg),"_blank");
+}
+function removeOrder(id){
+ if(confirm("Delete this repair order permanently?")){
+ data=data.filter(x=>x.id!==id);save();
+ }
+}
+function printOrder(id){
+ let o=data.find(x=>x.id===id);
+ let w=window.open("","_blank");
+ w.document.write(`<h2>Pradeep Bullet Repair</h2><h3>Repair Receipt</h3>
+ <p>Order: ${esc(o.number)}</p><p>Customer: ${esc(o.name)}</p>
+ <p>Phone: ${esc(o.phone)}</p><p>Registration: ${esc(o.bike)}</p>
+ <p>Model: ${esc(o.model)}</p><p>Problem: ${esc(o.problem)}</p>
+ <p>Parts: ${esc(o.parts)}</p><p>Total: ${money(o.price)}</p>
+ <p>Advance: ${money(o.advance)}</p><p>Balance: ${money(o.balance)}</p>
+ <p>Status: ${esc(o.status)}</p><p>Payment: ${esc(o.payment)}</p>`);
+ w.document.close();w.print();
+}
+function backup(){
+ let blob=new Blob([JSON.stringify({app:"Pradeep Bullet Repair",version:1,orders:data},null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="Pradeep-Bullet-Backup.json";a.click();
+ URL.revokeObjectURL(a.href);
+}
+function restore(){
+ let file=document.getElementById("restoreFile").files[0];
+ if(!file){alert("Select a backup file first.");return}
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+  let parsed=JSON.parse(r.result);
+  let orders=Array.isArray(parsed)?parsed:parsed.orders;
+  if(!Array.isArray(orders))throw Error();
+  if(!confirm("Replace existing data with "+orders.length+" restored orders?"))return;
+  if(orders.some(o=>!o.id||!o.number||!o.bike||!o.name))throw Error();
+  data=orders;save();alert("Backup restored successfully!");
+ }catch(e){alert("Invalid backup file.");}
+ };
+ r.readAsText(file);
+}
+function clearAll(){
+ if(confirm("Delete ALL orders? Download a backup first. This cannot be undone.")){
+  if(confirm("Are you absolutely sure?")){
+   data=[];save();
+  }
+ }
+}
+render();
+</script>
+</body>
+</html>
